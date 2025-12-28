@@ -1,0 +1,1297 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Advanced Word Search Game</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        body {
+            background: linear-gradient(135deg, #0f2027, #203a43, #2c5364);
+            color: #fff;
+            min-height: 100vh;
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+        
+        .container {
+            max-width: 1000px;
+            width: 100%;
+            margin: 0 auto;
+        }
+        
+        header {
+            text-align: center;
+            margin-bottom: 30px;
+            padding: 20px;
+        }
+        
+        h1 {
+            font-size: 2.8rem;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.3);
+            background: linear-gradient(90deg, #00c9ff, #92fe9d);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+        
+        .subtitle {
+            font-size: 1.2rem;
+            opacity: 0.9;
+            color: #a8e6cf;
+        }
+        
+        .game-area {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 30px;
+            justify-content: center;
+            margin-bottom: 30px;
+        }
+        
+        .game-board-container {
+            flex: 1;
+            min-width: 520px;
+            background-color: rgba(255, 255, 255, 0.08);
+            border-radius: 15px;
+            padding: 25px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        
+        .game-info {
+            flex: 1;
+            min-width: 320px;
+            background-color: rgba(255, 255, 255, 0.08);
+            border-radius: 15px;
+            padding: 25px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        
+        .game-info h2, .game-board-container h2 {
+            margin-bottom: 20px;
+            padding-bottom: 10px;
+            border-bottom: 2px solid rgba(255, 255, 255, 0.2);
+            color: #a8e6cf;
+        }
+        
+        .word-list {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(130px, 1fr));
+            gap: 12px;
+            margin-bottom: 25px;
+            max-height: 200px;
+            overflow-y: auto;
+            padding-right: 10px;
+        }
+        
+        .word-list::-webkit-scrollbar {
+            width: 6px;
+        }
+        
+        .word-list::-webkit-scrollbar-track {
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 10px;
+        }
+        
+        .word-list::-webkit-scrollbar-thumb {
+            background: #00c9ff;
+            border-radius: 10px;
+        }
+        
+        .word-item {
+            padding: 12px 15px;
+            background-color: rgba(255, 255, 255, 0.12);
+            border-radius: 10px;
+            transition: all 0.3s;
+            font-weight: 500;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .word-item.found {
+            background-color: rgba(46, 204, 113, 0.3);
+            text-decoration: line-through;
+            color: #b8f2d6;
+        }
+        
+        .word-length {
+            font-size: 0.8rem;
+            opacity: 0.7;
+            background: rgba(0, 0, 0, 0.2);
+            padding: 2px 8px;
+            border-radius: 10px;
+        }
+        
+        .stats {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 15px;
+            margin-bottom: 25px;
+        }
+        
+        .stat-item {
+            background-color: rgba(0, 0, 0, 0.2);
+            padding: 15px;
+            border-radius: 10px;
+            text-align: center;
+            border: 1px solid rgba(255, 255, 255, 0.05);
+        }
+        
+        .stat-value {
+            font-size: 1.8rem;
+            font-weight: bold;
+            color: #00c9ff;
+            margin-top: 5px;
+        }
+        
+        .controls {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+        
+        button {
+            padding: 14px 20px;
+            border: none;
+            border-radius: 10px;
+            background: linear-gradient(135deg, #00c9ff, #92fe9d);
+            color: #0f2027;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+        }
+        
+        button:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 5px 15px rgba(0, 201, 255, 0.3);
+        }
+        
+        button:active {
+            transform: translateY(1px);
+        }
+        
+        button#solveBtn {
+            background: linear-gradient(135deg, #9b59b6, #8e44ad);
+            color: white;
+        }
+        
+        button#resetBtn {
+            background: linear-gradient(135deg, #ff416c, #ff4b2b);
+            color: white;
+        }
+        
+        button#hintBtn {
+            background: linear-gradient(135deg, #ffd89b, #19547b);
+            color: white;
+        }
+        
+        #gameBoard {
+            display: grid;
+            grid-template-columns: repeat(10, 1fr);
+            grid-gap: 4px;
+            margin: 0 auto;
+            user-select: none;
+            background-color: rgba(0, 0, 0, 0.2);
+            padding: 10px;
+            border-radius: 10px;
+        }
+        
+        .cell {
+            width: 40px;
+            height: 40px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 6px;
+            font-weight: bold;
+            font-size: 1.3rem;
+            cursor: pointer;
+            transition: all 0.2s;
+            color: #fff;
+            position: relative;
+        }
+        
+        .cell:hover {
+            background: rgba(255, 255, 255, 0.2);
+            transform: scale(1.05);
+        }
+        
+        .cell.selected {
+            background: rgba(0, 201, 255, 0.5);
+            color: white;
+            box-shadow: inset 0 0 10px rgba(0, 201, 255, 0.5);
+        }
+        
+        .cell.found {
+            background: rgba(46, 204, 113, 0.5);
+            color: white;
+            box-shadow: inset 0 0 10px rgba(46, 204, 113, 0.5);
+        }
+        
+        .cell.invalid {
+            background: rgba(255, 65, 108, 0.5);
+            animation: shake 0.5s;
+        }
+        
+        .cell.hint {
+            animation: pulse 1.5s infinite;
+        }
+        
+        @keyframes shake {
+            0%, 100% {transform: translateX(0);}
+            20%, 60% {transform: translateX(-5px);}
+            40%, 80% {transform: translateX(5px);}
+        }
+        
+        @keyframes pulse {
+            0% { box-shadow: 0 0 0 0 rgba(255, 216, 155, 0.7); }
+            70% { box-shadow: 0 0 0 10px rgba(255, 216, 155, 0); }
+            100% { box-shadow: 0 0 0 0 rgba(255, 216, 155, 0); }
+        }
+        
+        .difficulty-selector {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+            justify-content: center;
+        }
+        
+        .difficulty-btn {
+            padding: 8px 15px;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 20px;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-size: 0.9rem;
+        }
+        
+        .difficulty-btn.active {
+            background: rgba(0, 201, 255, 0.3);
+            font-weight: bold;
+        }
+        
+        .timer {
+            font-size: 1.8rem;
+            font-weight: bold;
+            text-align: center;
+            margin-bottom: 20px;
+            color: #ffd89b;
+        }
+        
+        .instructions {
+            background-color: rgba(255, 255, 255, 0.08);
+            border-radius: 15px;
+            padding: 25px;
+            margin-top: 20px;
+            box-shadow: 0 10px 20px rgba(0, 0, 0, 0.2);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        
+        .instructions h3 {
+            margin-bottom: 15px;
+            color: #a8e6cf;
+        }
+        
+        .instructions ul {
+            padding-left: 20px;
+        }
+        
+        .instructions li {
+            margin-bottom: 10px;
+            line-height: 1.5;
+            color: #ddd;
+        }
+        
+        .alert {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            background: linear-gradient(135deg, #ff416c, #ff4b2b);
+            color: white;
+            padding: 15px 25px;
+            border-radius: 10px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.3);
+            display: none;
+            z-index: 1000;
+            animation: slideIn 0.5s;
+            max-width: 300px;
+        }
+        
+        .alert.success {
+            background: linear-gradient(135deg, #00b09b, #96c93d);
+        }
+        
+        @keyframes slideIn {
+            from {transform: translateX(100%); opacity: 0;}
+            to {transform: translateX(0); opacity: 1;}
+        }
+        
+        .completion-modal {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.8);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 2000;
+            display: none;
+        }
+        
+        .modal-content {
+            background: linear-gradient(135deg, #0f2027, #203a43);
+            padding: 40px;
+            border-radius: 20px;
+            text-align: center;
+            max-width: 500px;
+            width: 90%;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.5);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        
+        .modal-content h2 {
+            color: #92fe9d;
+            margin-bottom: 20px;
+            font-size: 2.5rem;
+        }
+        
+        .modal-stats {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 20px;
+            margin: 25px 0;
+        }
+        
+        .modal-stat {
+            background: rgba(255, 255, 255, 0.05);
+            padding: 15px;
+            border-radius: 10px;
+        }
+        
+        .modal-stat-value {
+            font-size: 2rem;
+            font-weight: bold;
+            color: #00c9ff;
+            margin-top: 5px;
+        }
+        
+        @media (max-width: 768px) {
+            .game-area {
+                flex-direction: column;
+            }
+            
+            #gameBoard {
+                grid-template-columns: repeat(10, 1fr);
+            }
+            
+            .cell {
+                width: 32px;
+                height: 32px;
+                font-size: 1.1rem;
+            }
+            
+            .controls {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>Advanced Word Search</h1>
+            <p class="subtitle">Find hidden words. New puzzle every game!</p>
+        </header>
+        
+        <div class="difficulty-selector">
+            <div class="difficulty-btn active" data-difficulty="easy">Easy (6 words)</div>
+            <div class="difficulty-btn" data-difficulty="medium">Medium (8 words)</div>
+            <div class="difficulty-btn" data-difficulty="hard">Hard (10 words)</div>
+        </div>
+        
+        <div class="timer" id="timer">00:00</div>
+        
+        <div class="game-area">
+            <div class="game-board-container">
+                <h2>Word Grid</h2>
+                <div id="gameBoard"></div>
+            </div>
+            
+            <div class="game-info">
+                <h2>Words to Find</h2>
+                <div class="word-list" id="wordList"></div>
+                
+                <div class="stats">
+                    <div class="stat-item">
+                        <div class="stat-label">Words Found</div>
+                        <div class="stat-value" id="foundCount">0/0</div>
+                    </div>
+                    <div class="stat-item">
+                        <div class="stat-label">Steps</div>
+                        <div class="stat-value" id="stepCount">0</div>
+                    </div>
+                    <div class="stat-item">
+                        <div class="stat-label">Invalid Moves</div>
+                        <div class="stat-value" id="invalidCount">0</div>
+                    </div>
+                </div>
+                
+                <div class="controls">
+                    <button id="solveBtn">⚡ Auto-Solve</button>
+                    <button id="hintBtn">💡 Get Hint</button>
+                    <button id="resetBtn">🔄 New Game</button>
+                </div>
+            </div>
+        </div>
+        
+        <div class="instructions">
+            <h3>How to Play</h3>
+            <ul>
+                <li><strong>Click and drag</strong> to select words in any direction (horizontal, vertical, diagonal).</li>
+                <li>Words can be found in <strong>forward or reverse</strong> order.</li>
+                <li>Each invalid move will be counted and you'll get an alert.</li>
+                <li>Use <strong>Auto-Solve</strong> to see the solution with minimal steps.</li>
+                <li><strong>Get Hint</strong> will highlight a random unfound word for 3 seconds.</li>
+                <li><strong>New Game</strong> generates a completely new puzzle with new words.</li>
+                <li>Change difficulty to adjust the number of words (6-10) and grid complexity.</li>
+            </ul>
+        </div>
+        
+        <div class="alert" id="alertBox"></div>
+        
+        <div class="completion-modal" id="completionModal">
+            <div class="modal-content">
+                <h2>🎉 Puzzle Complete! 🎉</h2>
+                <p>You've found all the words!</p>
+                
+                <div class="modal-stats">
+                    <div class="modal-stat">
+                        <div>Time</div>
+                        <div class="modal-stat-value" id="modalTime">00:00</div>
+                    </div>
+                    <div class="modal-stat">
+                        <div>Steps</div>
+                        <div class="modal-stat-value" id="modalSteps">0</div>
+                    </div>
+                    <div class="modal-stat">
+                        <div>Invalid Moves</div>
+                        <div class="modal-stat-value" id="modalInvalid">0</div>
+                    </div>
+                    <div class="modal-stat">
+                        <div>Efficiency</div>
+                        <div class="modal-stat-value" id="modalEfficiency">0%</div>
+                    </div>
+                </div>
+                
+                <p id="modalMessage">Great job! Ready for another challenge?</p>
+                <button id="newGameBtn" style="width: 100%; margin-top: 20px;">🎮 Play Again</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Game configuration
+        const WORD_BANKS = {
+            easy: [
+                "CODE", "WEB", "HTML", "CSS", "JS", "API",
+                "LOOP", "DATA", "FONT", "GRID", "MENU", "TEXT",
+                "STYLE", "COLOR", "CLICK", "MOUSE", "KEY"
+            ],
+            medium: [
+                "JAVASCRIPT", "FUNCTION", "VARIABLE", "ARRAY", "OBJECT",
+                "RESPONSIVE", "ANIMATION", "SELECTOR", "PROPERTY", "FLEXBOX",
+                "DEBUGGING", "ITERATION", "CONSTANT", "OPERATOR", "PROTOCOL"
+            ],
+            hard: [
+                "ALGORITHM", "ASYNCHRONOUS", "DECLARATIVE", "ENCAPSULATION",
+                "INHERITANCE", "POLYMORPHISM", "RECURSION", "OPTIMIZATION",
+                "VALIDATION", "FRAMEWORK", "LIBRARY", "DEVELOPMENT",
+                "MAINTENANCE", "ACCESSIBILITY", "COMPATIBILITY"
+            ]
+        };
+        
+        const GRID_SIZE = 10;
+        const MAX_WORD_LENGTH = 8;
+        
+        // Game state
+        let gameState = {
+            board: [],
+            words: [],
+            foundWords: [],
+            selectedCells: [],
+            stepCount: 0,
+            invalidMoves: 0,
+            isSelecting: false,
+            wordPlacements: {},
+            difficulty: 'easy',
+            startTime: null,
+            timerInterval: null,
+            elapsedTime: 0,
+            usedHints: 0
+        };
+        
+        // DOM elements
+        const gameBoard = document.getElementById('gameBoard');
+        const wordList = document.getElementById('wordList');
+        const foundCount = document.getElementById('foundCount');
+        const stepCount = document.getElementById('stepCount');
+        const invalidCount = document.getElementById('invalidCount');
+        const solveBtn = document.getElementById('solveBtn');
+        const hintBtn = document.getElementById('hintBtn');
+        const resetBtn = document.getElementById('resetBtn');
+        const alertBox = document.getElementById('alertBox');
+        const timerElement = document.getElementById('timer');
+        const difficultyButtons = document.querySelectorAll('.difficulty-btn');
+        const completionModal = document.getElementById('completionModal');
+        
+        // Initialize the game
+        function initGame() {
+            clearInterval(gameState.timerInterval);
+            gameState.startTime = Date.now();
+            gameState.elapsedTime = 0;
+            updateTimer();
+            
+            // Start timer
+            gameState.timerInterval = setInterval(updateTimer, 1000);
+            
+            generateWords();
+            createEmptyBoard();
+            placeWords();
+            fillEmptyCells();
+            renderBoard();
+            renderWordList();
+            updateStats();
+            setupEventListeners();
+        }
+        
+        // Generate random words based on difficulty
+        function generateWords() {
+            const wordBank = WORD_BANKS[gameState.difficulty];
+            const wordCount = gameState.difficulty === 'easy' ? 6 : 
+                             gameState.difficulty === 'medium' ? 8 : 10;
+            
+            // Select random words from the bank
+            gameState.words = [];
+            const shuffled = [...wordBank].sort(() => 0.5 - Math.random());
+            
+            for (let i = 0; i < wordCount && i < shuffled.length; i++) {
+                // Ensure word fits in grid
+                if (shuffled[i].length <= MAX_WORD_LENGTH) {
+                    gameState.words.push(shuffled[i].toUpperCase());
+                }
+            }
+            
+            // If we don't have enough words, add some from other difficulties
+            if (gameState.words.length < wordCount) {
+                const allWords = [...WORD_BANKS.easy, ...WORD_BANKS.medium, ...WORD_BANKS.hard]
+                    .filter(word => word.length <= MAX_WORD_LENGTH)
+                    .sort(() => 0.5 - Math.random());
+                
+                while (gameState.words.length < wordCount && allWords.length > 0) {
+                    const word = allWords.pop().toUpperCase();
+                    if (!gameState.words.includes(word)) {
+                        gameState.words.push(word);
+                    }
+                }
+            }
+        }
+        
+        // Create an empty game board
+        function createEmptyBoard() {
+            gameState.board = [];
+            for (let row = 0; row < GRID_SIZE; row++) {
+                gameState.board[row] = [];
+                for (let col = 0; col < GRID_SIZE; col++) {
+                    gameState.board[row][col] = '';
+                }
+            }
+        }
+        
+        // Place words on the board
+        function placeWords() {
+            gameState.wordPlacements = {};
+            
+            gameState.words.forEach(word => {
+                let placed = false;
+                let attempts = 0;
+                
+                // Try to place the word in a random location and direction
+                while (!placed && attempts < 200) {
+                    const direction = Math.floor(Math.random() * 8); // 0-7 for 8 directions
+                    const row = Math.floor(Math.random() * GRID_SIZE);
+                    const col = Math.floor(Math.random() * GRID_SIZE);
+                    
+                    if (canPlaceWord(word, row, col, direction)) {
+                        placeWord(word, row, col, direction);
+                        placed = true;
+                        
+                        // Store word placement info
+                        gameState.wordPlacements[word] = {
+                            start: {row, col},
+                            direction: direction,
+                            cells: getWordCells(word, row, col, direction)
+                        };
+                    }
+                    
+                    attempts++;
+                }
+                
+                if (!placed) {
+                    console.warn(`Could not place word: ${word}`);
+                    // Try with a different word
+                    const backupWord = getRandomWord(word);
+                    if (backupWord && canPlaceWord(backupWord, 0, 0, 0)) {
+                        // Simple placement as last resort
+                        placeWordSimple(backupWord);
+                    }
+                }
+            });
+        }
+        
+        // Get a random word that fits
+        function getRandomWord(excludeWord) {
+            const allWords = [...WORD_BANKS.easy, ...WORD_BANKS.medium, ...WORD_BANKS.hard]
+                .filter(word => 
+                    word.length <= MAX_WORD_LENGTH && 
+                    word.toUpperCase() !== excludeWord &&
+                    !gameState.words.includes(word.toUpperCase())
+                );
+            
+            if (allWords.length > 0) {
+                const newWord = allWords[Math.floor(Math.random() * allWords.length)].toUpperCase();
+                gameState.words[gameState.words.indexOf(excludeWord)] = newWord;
+                return newWord;
+            }
+            return null;
+        }
+        
+        // Simple word placement for difficult cases
+        function placeWordSimple(word) {
+            for (let i = 0; i < word.length && i < GRID_SIZE; i++) {
+                gameState.board[0][i] = word[i];
+            }
+            
+            gameState.wordPlacements[word] = {
+                start: {row: 0, col: 0},
+                direction: 0,
+                cells: Array.from({length: word.length}, (_, i) => ({row: 0, col: i}))
+            };
+        }
+        
+        // Check if a word can be placed
+        function canPlaceWord(word, row, col, direction) {
+            const dr = [0, 1, 1, 1, 0, -1, -1, -1];
+            const dc = [1, 1, 0, -1, -1, -1, 0, 1];
+            
+            let currentRow = row;
+            let currentCol = col;
+            
+            for (let i = 0; i < word.length; i++) {
+                if (currentRow < 0 || currentRow >= GRID_SIZE || 
+                    currentCol < 0 || currentCol >= GRID_SIZE) {
+                    return false;
+                }
+                
+                if (gameState.board[currentRow][currentCol] !== '' && 
+                    gameState.board[currentRow][currentCol] !== word[i]) {
+                    return false;
+                }
+                
+                currentRow += dr[direction];
+                currentCol += dc[direction];
+            }
+            
+            return true;
+        }
+        
+        // Place a word on the board
+        function placeWord(word, row, col, direction) {
+            const dr = [0, 1, 1, 1, 0, -1, -1, -1];
+            const dc = [1, 1, 0, -1, -1, -1, 0, 1];
+            
+            let currentRow = row;
+            let currentCol = col;
+            
+            for (let i = 0; i < word.length; i++) {
+                gameState.board[currentRow][currentCol] = word[i];
+                currentRow += dr[direction];
+                currentCol += dc[direction];
+            }
+        }
+        
+        // Get all cell coordinates for a word
+        function getWordCells(word, row, col, direction) {
+            const dr = [0, 1, 1, 1, 0, -1, -1, -1];
+            const dc = [1, 1, 0, -1, -1, -1, 0, 1];
+            
+            const cells = [];
+            let currentRow = row;
+            let currentCol = col;
+            
+            for (let i = 0; i < word.length; i++) {
+                cells.push({row: currentRow, col: currentCol});
+                currentRow += dr[direction];
+                currentCol += dc[direction];
+            }
+            
+            return cells;
+        }
+        
+        // Fill empty cells with random letters
+        function fillEmptyCells() {
+            const letters = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ';
+            const vowelBoost = 'AEIOUAEIOUAEIOU'; // More vowels for readability
+            
+            for (let row = 0; row < GRID_SIZE; row++) {
+                for (let col = 0; col < GRID_SIZE; col++) {
+                    if (gameState.board[row][col] === '') {
+                        // 40% chance of vowel to make fake words more likely
+                        const pool = Math.random() < 0.4 ? vowelBoost : letters;
+                        gameState.board[row][col] = pool[Math.floor(Math.random() * pool.length)];
+                    }
+                }
+            }
+        }
+        
+        // Render the game board
+        function renderBoard() {
+            gameBoard.innerHTML = '';
+            gameBoard.style.gridTemplateColumns = `repeat(${GRID_SIZE}, 1fr)`;
+            
+            for (let row = 0; row < GRID_SIZE; row++) {
+                for (let col = 0; col < GRID_SIZE; col++) {
+                    const cell = document.createElement('div');
+                    cell.className = 'cell';
+                    cell.textContent = gameState.board[row][col];
+                    cell.dataset.row = row;
+                    cell.dataset.col = col;
+                    
+                    // Check if this cell is part of a found word
+                    const isFound = gameState.foundWords.some(word => {
+                        const placement = gameState.wordPlacements[word];
+                        return placement && placement.cells.some(c => c.row === row && c.col === col);
+                    });
+                    
+                    if (isFound) {
+                        cell.classList.add('found');
+                    }
+                    
+                    // Check if this cell is currently selected
+                    const isSelected = gameState.selectedCells.some(c => c.row === row && c.col === col);
+                    if (isSelected) {
+                        cell.classList.add('selected');
+                    }
+                    
+                    gameBoard.appendChild(cell);
+                }
+            }
+        }
+        
+        // Render the word list
+        function renderWordList() {
+            wordList.innerHTML = '';
+            
+            gameState.words.forEach(word => {
+                const wordItem = document.createElement('div');
+                wordItem.className = 'word-item';
+                wordItem.textContent = word;
+                
+                if (gameState.foundWords.includes(word)) {
+                    wordItem.classList.add('found');
+                }
+                
+                const lengthSpan = document.createElement('span');
+                lengthSpan.className = 'word-length';
+                lengthSpan.textContent = `${word.length} letters`;
+                wordItem.appendChild(lengthSpan);
+                
+                wordList.appendChild(wordItem);
+            });
+            
+            foundCount.textContent = `${gameState.foundWords.length}/${gameState.words.length}`;
+        }
+        
+        // Update game statistics
+        function updateStats() {
+            foundCount.textContent = `${gameState.foundWords.length}/${gameState.words.length}`;
+            stepCount.textContent = gameState.stepCount;
+            invalidCount.textContent = gameState.invalidMoves;
+        }
+        
+        // Update timer display
+        function updateTimer() {
+            if (gameState.startTime) {
+                gameState.elapsedTime = Math.floor((Date.now() - gameState.startTime) / 1000);
+                const minutes = Math.floor(gameState.elapsedTime / 60);
+                const seconds = gameState.elapsedTime % 60;
+                timerElement.textContent = `${minutes.toString().padStart(2, '0')}:${seconds.toString().padStart(2, '0')}`;
+            }
+        }
+        
+        // Show alert message
+        function showAlert(message, type = 'error', duration = 3000) {
+            alertBox.textContent = message;
+            alertBox.className = 'alert';
+            if (type === 'success') {
+                alertBox.classList.add('success');
+            }
+            alertBox.style.display = 'block';
+            
+            setTimeout(() => {
+                alertBox.style.display = 'none';
+            }, duration);
+        }
+        
+        // Check if selected cells form a valid word
+        function checkSelection() {
+            if (gameState.selectedCells.length < 2) return false;
+            
+            // Get the word from selected cells
+            const selectedWord = gameState.selectedCells
+                .map(cell => gameState.board[cell.row][cell.col])
+                .join('');
+            
+            // Check if it matches any of the words (forward or backward)
+            const reversedWord = selectedWord.split('').reverse().join('');
+            
+            let foundWord = null;
+            
+            for (const word of gameState.words) {
+                if (!gameState.foundWords.includes(word) && 
+                    (word === selectedWord || word === reversedWord)) {
+                    foundWord = word;
+                    break;
+                }
+            }
+            
+            if (foundWord) {
+                // Valid word found
+                gameState.foundWords.push(foundWord);
+                
+                // Highlight the found word
+                gameState.selectedCells.forEach(cell => {
+                    const cellElement = document.querySelector(
+                        `.cell[data-row="${cell.row}"][data-col="${cell.col}"]`
+                    );
+                    if (cellElement) {
+                        cellElement.classList.remove('selected');
+                        cellElement.classList.add('found');
+                    }
+                });
+                
+                // Update display
+                renderWordList();
+                updateStats();
+                
+                // Check if game is complete
+                if (gameState.foundWords.length === gameState.words.length) {
+                    completeGame();
+                } else {
+                    showAlert(`Found: ${foundWord}!`, 'success', 2000);
+                }
+                
+                return true;
+            } else {
+                // Invalid selection
+                gameState.invalidMoves++;
+                
+                // Shake animation for invalid cells
+                gameState.selectedCells.forEach(cell => {
+                    const cellElement = document.querySelector(
+                        `.cell[data-row="${cell.row}"][data-col="${cell.col}"]`
+                    );
+                    if (cellElement) {
+                        cellElement.classList.add('invalid');
+                        setTimeout(() => {
+                            cellElement.classList.remove('invalid');
+                        }, 500);
+                    }
+                });
+                
+                showAlert(`"${selectedWord}" is not a valid word!`, 'error', 3000);
+                updateStats();
+                return false;
+            }
+        }
+        
+        // Complete the game
+        function completeGame() {
+            clearInterval(gameState.timerInterval);
+            
+            // Calculate efficiency
+            const totalMoves = gameState.stepCount;
+            const validMoves = gameState.foundWords.length;
+            const efficiency = totalMoves > 0 ? Math.round((validMoves / totalMoves) * 100) : 100;
+            
+            // Update modal stats
+            document.getElementById('modalTime').textContent = timerElement.textContent;
+            document.getElementById('modalSteps').textContent = gameState.stepCount;
+            document.getElementById('modalInvalid').textContent = gameState.invalidMoves;
+            document.getElementById('modalEfficiency').textContent = `${efficiency}%`;
+            
+            // Set message based on performance
+            let message = '';
+            if (efficiency >= 80) {
+                message = "Outstanding! You're a word search master! 🏆";
+            } else if (efficiency >= 60) {
+                message = "Great job! You found the words efficiently! 👍";
+            } else {
+                message = "Good work! With practice, you'll improve your efficiency! 💪";
+            }
+            document.getElementById('modalMessage').textContent = message;
+            
+            // Show completion modal
+            setTimeout(() => {
+                completionModal.style.display = 'flex';
+            }, 1000);
+        }
+        
+        // Auto-solve the puzzle
+        function autoSolve() {
+            // Reset selection first
+            gameState.selectedCells = [];
+            renderBoard();
+            
+            let steps = 0;
+            
+            // Find and "select" each word
+            for (const word of gameState.words) {
+                if (!gameState.foundWords.includes(word)) {
+                    const placement = gameState.wordPlacements[word];
+                    
+                    if (placement) {
+                        // Simulate selecting the word
+                        gameState.selectedCells = [...placement.cells];
+                        steps++;
+                        gameState.stepCount++;
+                        
+                        // Mark as found
+                        gameState.foundWords.push(word);
+                        
+                        // Update display for this word
+                        renderBoard();
+                        renderWordList();
+                        updateStats();
+                        
+                        // Small delay for visual effect
+                        setTimeout(() => {}, 100);
+                    }
+                }
+            }
+            
+            // Clear final selection
+            gameState.selectedCells = [];
+            renderBoard();
+            
+            showAlert(`Auto-solved in ${steps} steps!`, 'success', 4000);
+            
+            // Complete the game if all words were found
+            if (gameState.foundWords.length === gameState.words.length) {
+                setTimeout(completeGame, 500);
+            }
+        }
+        
+        // Provide a hint
+        function provideHint() {
+            // Find a random unfound word
+            const unfoundWords = gameState.words.filter(word => !gameState.foundWords.includes(word));
+            
+            if (unfoundWords.length === 0) {
+                showAlert("You've already found all words!", 'success', 3000);
+                return;
+            }
+            
+            const randomWord = unfoundWords[Math.floor(Math.random() * unfoundWords.length)];
+            const placement = gameState.wordPlacements[randomWord];
+            
+            if (!placement) {
+                showAlert("Couldn't generate a hint for this word.", 'error', 3000);
+                return;
+            }
+            
+            // Highlight the first letter of the word
+            const firstCell = placement.cells[0];
+            const cellElement = document.querySelector(
+                `.cell[data-row="${firstCell.row}"][data-col="${firstCell.col}"]`
+            );
+            
+            if (cellElement) {
+                cellElement.classList.add('hint');
+                
+                showAlert(`Hint: Look for "${randomWord}" starting here!`, 'success', 3000);
+                
+                // Remove hint animation after 3 seconds
+                setTimeout(() => {
+                    cellElement.classList.remove('hint');
+                }, 3000);
+            }
+        }
+        
+        // Reset the game with new words
+        function resetGame() {
+            clearInterval(gameState.timerInterval);
+            
+            gameState = {
+                board: [],
+                words: [],
+                foundWords: [],
+                selectedCells: [],
+                stepCount: 0,
+                invalidMoves: 0,
+                isSelecting: false,
+                wordPlacements: {},
+                difficulty: gameState.difficulty,
+                startTime: null,
+                timerInterval: null,
+                elapsedTime: 0,
+                usedHints: 0
+            };
+            
+            completionModal.style.display = 'none';
+            initGame();
+            showAlert(`New ${gameState.difficulty} game started!`, 'success', 2000);
+        }
+        
+        // Change difficulty
+        function changeDifficulty(difficulty) {
+            gameState.difficulty = difficulty;
+            
+            // Update active button
+            difficultyButtons.forEach(btn => {
+                if (btn.dataset.difficulty === difficulty) {
+                    btn.classList.add('active');
+                } else {
+                    btn.classList.remove('active');
+                }
+            });
+            
+            resetGame();
+        }
+        
+        // Setup event listeners
+        function setupEventListeners() {
+            // Cell selection events
+            gameBoard.addEventListener('mousedown', handleMouseDown);
+            gameBoard.addEventListener('mouseover', handleMouseOver);
+            document.addEventListener('mouseup', handleMouseUp);
+            
+            // Touch events for mobile
+            gameBoard.addEventListener('touchstart', handleTouchStart);
+            gameBoard.addEventListener('touchmove', handleTouchMove);
+            document.addEventListener('touchend', handleTouchEnd);
+            
+            // Button events
+            solveBtn.addEventListener('click', autoSolve);
+            hintBtn.addEventListener('click', provideHint);
+            resetBtn.addEventListener('click', resetGame);
+            
+            // Difficulty buttons
+            difficultyButtons.forEach(btn => {
+                btn.addEventListener('click', () => {
+                    changeDifficulty(btn.dataset.difficulty);
+                });
+            });
+            
+            // Modal button
+            document.getElementById('newGameBtn').addEventListener('click', resetGame);
+        }
+        
+        // Mouse event handlers
+        function handleMouseDown(e) {
+            if (!e.target.classList.contains('cell')) return;
+            
+            const row = parseInt(e.target.dataset.row);
+            const col = parseInt(e.target.dataset.col);
+            
+            // Don't allow selection of already found words
+            const isFound = gameState.foundWords.some(word => {
+                const placement = gameState.wordPlacements[word];
+                return placement && placement.cells.some(c => c.row === row && c.col === col);
+            });
+            
+            if (isFound) {
+                showAlert("This letter is already part of a found word!", 'error', 2000);
+                return;
+            }
+            
+            gameState.isSelecting = true;
+            gameState.selectedCells = [{row, col}];
+            renderBoard();
+        }
+        
+        function handleMouseOver(e) {
+            if (!gameState.isSelecting || !e.target.classList.contains('cell')) return;
+            
+            const row = parseInt(e.target.dataset.row);
+            const col = parseInt(e.target.dataset.col);
+            
+            // Don't allow selection of already found words
+            const isFound = gameState.foundWords.some(word => {
+                const placement = gameState.wordPlacements[word];
+                return placement && placement.cells.some(c => c.row === row && c.col === col);
+            });
+            
+            if (isFound) return;
+            
+            // Check if this cell is already selected
+            const alreadySelected = gameState.selectedCells.some(
+                cell => cell.row === row && cell.col === col
+            );
+            
+            if (!alreadySelected) {
+                // Check if the new cell is adjacent to the last selected cell
+                const lastCell = gameState.selectedCells[gameState.selectedCells.length - 1];
+                const rowDiff = Math.abs(lastCell.row - row);
+                const colDiff = Math.abs(lastCell.col - col);
+                
+                if (rowDiff <= 1 && colDiff <= 1) {
+                    gameState.selectedCells.push({row, col});
+                    renderBoard();
+                }
+            }
+        }
+        
+        function handleMouseUp() {
+            if (!gameState.isSelecting) return;
+            
+            gameState.isSelecting = false;
+            
+            // Check if the selection is valid
+            if (gameState.selectedCells.length > 1) {
+                gameState.stepCount++;
+                const isValid = checkSelection();
+                if (!isValid) {
+                    // Clear selection after delay
+                    setTimeout(() => {
+                        gameState.selectedCells = [];
+                        renderBoard();
+                    }, 1000);
+                } else {
+                    gameState.selectedCells = [];
+                }
+            } else {
+                // Single cell selected, clear it
+                gameState.selectedCells = [];
+                renderBoard();
+            }
+        }
+        
+        // Touch event handlers for mobile
+        let touchStartCell = null;
+        
+        function handleTouchStart(e) {
+            e.preventDefault();
+            const touch = e.touches[0];
+            const target = document.elementFromPoint(touch.clientX, touch.clientY);
+            
+            if (!target || !target.classList.contains('cell')) return;
+            
+            const row = parseInt(target.dataset.row);
+            const col = parseInt(target.dataset.col);
+            
+            // Don't allow selection of already found words
+            const isFound = gameState.foundWords.some(word => {
+                const placement = gameState.wordPlacements[word];
+                return placement && placement.cells.some(c => c.row === row && c.col === col);
+            });
+            
+            if (isFound) {
+                showAlert("This letter is already part of a found word!", 'error', 2000);
+                return;
+            }
+            
+            touchStartCell = {row, col};
+            gameState.isSelecting = true;
+            gameState.selectedCells = [{row, col}];
+            renderBoard();
+        }
+        
+        function handleTouchMove(e) {
+            if (!gameState.isSelecting) return;
+            
+            e.preventDefault();
+            const touch = e.touches[0];
+            const target = document.elementFromPoint(touch.clientX, touch.clientY);
+            
+            if (!target || !target.classList.contains('cell')) return;
+            
+            const row = parseInt(target.dataset.row);
+            const col = parseInt(target.dataset.col);
+            
+            // Don't allow selection of already found words
+            const isFound = gameState.foundWords.some(word => {
+                const placement = gameState.wordPlacements[word];
+                return placement && placement.cells.some(c => c.row === row && c.col === col);
+            });
+            
+            if (isFound) return;
+            
+            // Check if this cell is already selected
+            const alreadySelected = gameState.selectedCells.some(
+                cell => cell.row === row && cell.col === col
+            );
+            
+            if (!alreadySelected) {
+                // Check if the new cell is adjacent to the last selected cell
+                const lastCell = gameState.selectedCells[gameState.selectedCells.length - 1];
+                const rowDiff = Math.abs(lastCell.row - row);
+                const colDiff = Math.abs(lastCell.col - col);
+                
+                if (rowDiff <= 1 && colDiff <= 1) {
+                    gameState.selectedCells.push({row, col});
+                    renderBoard();
+                }
+            }
+        }
+        
+        function handleTouchEnd(e) {
+            if (!gameState.isSelecting) return;
+            
+            gameState.isSelecting = false;
+            
+            // Check if the selection is valid
+            if (gameState.selectedCells.length > 1) {
+                gameState.stepCount++;
+                const isValid = checkSelection();
+                if (!isValid) {
+                    // Clear selection after delay
+                    setTimeout(() => {
+                        gameState.selectedCells = [];
+                        renderBoard();
+                    }, 1000);
+                } else {
+                    gameState.selectedCells = [];
+                }
+            } else {
+                // Single cell selected, clear it
+                gameState.selectedCells = [];
+                renderBoard();
+            }
+        }
+        
+        // Initialize the game when page loads
+        window.addEventListener('DOMContentLoaded', initGame);
+    </script>
+</body>
+</html>
